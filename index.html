@@ -17,7 +17,7 @@
 <p><a class="btn" id="go" href="#">옵시디언에서 열기</a></p>
 <p><code id="uri"></code></p>
 <script>
-// IRS 텔레그램 → 옵시디언 중계 페이지 (v0.1.234)
+// IRS 텔레그램 → 옵시디언 중계 페이지 (v0.1.237, 12-18 자동 닫기)
 // 주소 '#' 뒤의 obsidian:// 주소만 읽어 옵시디언으로 넘깁니다. '#' 뒤는 서버로 전송되지 않으며, 이 페이지는 아무것도 저장·전송하지 않습니다.
 (function () {
   var raw = location.hash.slice(1), uri = "";
@@ -32,6 +32,18 @@
   document.getElementById("uri").textContent = uri;
   msg.textContent = "옵시디언이 자동으로 열리지 않으면 아래 버튼을 누르세요.";
   location.href = uri;
+  // 옵시디언이 앞으로 나오면(이 창이 초점을 잃거나 가려지면) 이 탭을 닫는다.
+  // 텔레그램이 새로 연 탭(방문 기록 1개)만 브라우저가 닫기를 허락한다. 못 닫으면 안내만 남는다.
+  var done = false;
+  function shut() {
+    if (done) return; done = true;
+    setTimeout(function () {
+      window.close();
+      setTimeout(function () { msg.textContent = "옵시디언을 열었습니다. 이 탭은 닫으셔도 됩니다."; }, 300);
+    }, 400);
+  }
+  window.addEventListener("blur", shut);
+  document.addEventListener("visibilitychange", function () { if (document.hidden) shut(); });
 })();
 </script>
 </body>
